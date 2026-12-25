@@ -54,7 +54,7 @@ export async function POST(request: Request) {
 
   const { data: order } = await admin
     .from("orders")
-    .select("id, payment_status, order_status")
+    .select("id, payment_status, order_status, stock_reserved, admin_notes")
     .eq("phonepe_merchant_transaction_id", merchantOrderId)
     .maybeSingle();
 
@@ -70,6 +70,10 @@ export async function POST(request: Request) {
           ? "confirmed"
           : order.order_status;
 
+      const stockWarning = !order.stock_reserved
+        ? "WARNING: Late PhonePe payment received after stock was released. Verify stock before shipping."
+        : null;
+
       await admin
         .from("orders")
         .update({
@@ -77,6 +81,13 @@ export async function POST(request: Request) {
           order_status: nextStatus,
           phonepe_transaction_id: transactionId,
           paid_at: new Date().toISOString(),
+          ...(stockWarning
+            ? {
+                admin_notes: order.admin_notes
+                  ? `${order.admin_notes}\n${stockWarning}`
+                  : stockWarning,
+              }
+            : {}),
         })
         .eq("id", order.id);
     }

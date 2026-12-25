@@ -259,7 +259,7 @@ export function AdminOrderPanel({ order }: { order: OrderRecord }) {
             />
           </label>
           <label className="block space-y-1">
-            <span className="font-medium">Reference / Razorpay refund ID</span>
+            <span className="font-medium">Reference / PhonePe refund ID</span>
             <Input
               value={refundRef}
               onChange={(e) => setRefundRef(e.target.value)}

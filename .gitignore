@@ -13,6 +13,7 @@
 
 # raw shop data (keep private)
 products.csv
+Screenshot*.png
 
 # logs & OS
 npm-debug.log*

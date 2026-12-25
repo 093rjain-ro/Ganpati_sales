@@ -117,6 +117,10 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Release any expired (>25 min) unpaid PhonePe reservations before checking stock.
+    // Safe & idempotent (uses FOR UPDATE SKIP LOCKED + stock_reserved flag).
+    await admin.rpc("expire_unpaid_orders", { p_older_than_minutes: 25 });
+
     // 1) Recompute all prices & bulk tiers on the server (never trust client totals)
     const priced = await priceCartOnServer(admin, cartInput);
     if (priced.errors.length > 0 || priced.items.length === 0) {

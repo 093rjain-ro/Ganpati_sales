@@ -43,6 +43,7 @@ export default async function OrderDetailPage({
     .from("orders")
     .select("*, order_items(*)")
     .eq("id", id)
+    .eq("user_id", userData.user.id)
     .maybeSingle();
 
   if (error || !data) {
