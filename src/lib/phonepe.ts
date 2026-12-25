@@ -5,6 +5,8 @@ const SANDBOX_PG_BASE = "https://api-preprod.phonepe.com/apis/pg-sandbox";
 const PROD_AUTH_BASE = "https://api.phonepe.com/apis/identity-manager";
 const PROD_PG_BASE = "https://api.phonepe.com/apis/pg";
 
+export const PHONEPE_EXPIRE_AFTER_SECONDS = 20 * 60;
+
 let cachedToken: { token: string; expiresAtMs: number; key: string } | null = null;
 
 export function isPhonePeConfigured(): boolean {
@@ -133,7 +135,7 @@ export async function createPhonePePayment(params: {
     body: JSON.stringify({
       merchantOrderId: params.merchantOrderId,
       amount: Math.round(params.amountPaise),
-      expireAfter: 1200,
+      expireAfter: PHONEPE_EXPIRE_AFTER_SECONDS,
       paymentFlow: {
         type: "PG_CHECKOUT",
         message: params.message || "Payment for Ganpati Sales order",

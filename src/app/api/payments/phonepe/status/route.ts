@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/products";
 import { checkPhonePeOrderStatus } from "@/lib/phonepe";
+import { appendLatePaymentNote } from "@/lib/phonepe-expiry";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
   const { data: order, error: fetchErr } = await admin
     .from("orders")
     .select(
-      "id, user_id, order_status, payment_status, phonepe_merchant_transaction_id"
+      "id, user_id, order_status, payment_status, stock_reserved, admin_notes, phonepe_merchant_transaction_id"
     )
     .eq("id", orderId)
     .maybeSingle();
@@ -95,6 +96,9 @@ export async function POST(request: Request) {
           order_status: nextStatus,
           phonepe_transaction_id: status.transactionId,
           paid_at: new Date().toISOString(),
+          ...(!order.stock_reserved
+            ? { admin_notes: appendLatePaymentNote(order.admin_notes) }
+            : {}),
         })
         .eq("id", order.id);
 

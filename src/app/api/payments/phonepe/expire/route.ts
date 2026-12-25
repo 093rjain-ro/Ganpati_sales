@@ -1,12 +1,24 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentUserWithRole } from "@/lib/auth";
+import { checkPhonePeOrderStatus, isPhonePeConfigured } from "@/lib/phonepe";
+import {
+  PHONEPE_EXPIRY_MINUTES,
+  reconcileExpiredPhonePeOrders,
+} from "@/lib/phonepe-expiry";
 
 export async function POST(request: Request) {
   const admin = createAdminClient();
   if (!admin) {
     return NextResponse.json(
       { error: "Server key is missing." },
+      { status: 503 }
+    );
+  }
+
+  if (!isPhonePeConfigured()) {
+    return NextResponse.json(
+      { error: "PhonePe is not configured; refusing to expire orders without checking status." },
       { status: 503 }
     );
   }
@@ -23,16 +35,17 @@ export async function POST(request: Request) {
     }
   }
 
-  const { data, error } = await admin.rpc("expire_unpaid_orders", {
-    p_older_than_minutes: 25,
-  });
-
-  if (error) {
+  try {
+    const summary = await reconcileExpiredPhonePeOrders({
+      admin,
+      checkStatus: checkPhonePeOrderStatus,
+      olderThanMinutes: PHONEPE_EXPIRY_MINUTES,
+    });
+    return NextResponse.json({ ok: true, ...summary });
+  } catch {
     return NextResponse.json(
-      { error: "Could not expire unpaid orders." },
+      { error: "Could not reconcile unpaid PhonePe orders." },
       { status: 500 }
     );
   }
-
-  return NextResponse.json({ ok: true, expiredCount: Number(data ?? 0) });
 }

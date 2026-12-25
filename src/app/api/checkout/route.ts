@@ -5,9 +5,14 @@ import { isSupabaseConfigured } from "@/lib/products";
 import { normalizeCartInput, priceCartOnServer, roundCurrency } from "@/lib/pricing";
 import { calculateDeliveryForServer, isValidPincode } from "@/lib/delivery";
 import {
+  checkPhonePeOrderStatus,
   createPhonePePayment,
   isPhonePeConfigured,
 } from "@/lib/phonepe";
+import {
+  PHONEPE_EXPIRY_MINUTES,
+  reconcileExpiredPhonePeOrders,
+} from "@/lib/phonepe-expiry";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 function mapAtomicError(message: string): string {
@@ -117,9 +122,16 @@ export async function POST(request: Request) {
   }
 
   try {
-    // Release any expired (>25 min) unpaid PhonePe reservations before checking stock.
-    // Safe & idempotent (uses FOR UPDATE SKIP LOCKED + stock_reserved flag).
-    await admin.rpc("expire_unpaid_orders", { p_older_than_minutes: 25 });
+    // Reconcile expired (>20 min) unpaid PhonePe orders via the Order Status API
+    // before checking stock. If PhonePe is unconfigured or errors, stock stays reserved.
+    if (isPhonePeConfigured()) {
+      await reconcileExpiredPhonePeOrders({
+        admin,
+        checkStatus: checkPhonePeOrderStatus,
+        olderThanMinutes: PHONEPE_EXPIRY_MINUTES,
+        limit: 10,
+      }).catch(() => {});
+    }
 
     // 1) Recompute all prices & bulk tiers on the server (never trust client totals)
     const priced = await priceCartOnServer(admin, cartInput);

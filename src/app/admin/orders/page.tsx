@@ -10,6 +10,7 @@ import {
   type PaymentStatus,
   type ReturnStatus,
 } from "@/lib/orders";
+import { isLatePaymentReviewNeeded } from "@/lib/phonepe-expiry";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -35,7 +36,7 @@ export default async function AdminOrdersPage({
   let query = supabase
     .from("orders")
     .select(
-      "id, order_number, customer_name, customer_phone, shipping_pincode, total_amount, payment_method, payment_status, order_status, return_status, refund_status, created_at"
+      "id, order_number, customer_name, customer_phone, shipping_pincode, total_amount, payment_method, payment_status, order_status, return_status, refund_status, stock_reserved, admin_notes, created_at"
     )
     .order("created_at", { ascending: false })
     .limit(200);
@@ -97,6 +98,9 @@ export default async function AdminOrdersPage({
                       )}
                       {order.refund_status === "pending" && (
                         <Badge variant="danger">Refund pending</Badge>
+                      )}
+                      {isLatePaymentReviewNeeded(order) && (
+                        <Badge variant="danger">Action: refund or restock</Badge>
                       )}
                     </div>
                     <p className="text-xs text-[var(--muted-foreground)]">

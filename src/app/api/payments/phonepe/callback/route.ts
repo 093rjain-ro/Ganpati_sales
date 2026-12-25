@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyPhonePeWebhookAuth } from "@/lib/phonepe";
+import { appendLatePaymentNote } from "@/lib/phonepe-expiry";
 
 export async function POST(request: Request) {
   const admin = createAdminClient();
@@ -70,10 +71,6 @@ export async function POST(request: Request) {
           ? "confirmed"
           : order.order_status;
 
-      const stockWarning = !order.stock_reserved
-        ? "WARNING: Late PhonePe payment received after stock was released. Verify stock before shipping."
-        : null;
-
       await admin
         .from("orders")
         .update({
@@ -81,12 +78,8 @@ export async function POST(request: Request) {
           order_status: nextStatus,
           phonepe_transaction_id: transactionId,
           paid_at: new Date().toISOString(),
-          ...(stockWarning
-            ? {
-                admin_notes: order.admin_notes
-                  ? `${order.admin_notes}\n${stockWarning}`
-                  : stockWarning,
-              }
+          ...(!order.stock_reserved
+            ? { admin_notes: appendLatePaymentNote(order.admin_notes) }
             : {}),
         })
         .eq("id", order.id);

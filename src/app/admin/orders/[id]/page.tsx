@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/products";
 import type { OrderRecord } from "@/lib/orders";
+import { isLatePaymentReviewNeeded } from "@/lib/phonepe-expiry";
 import { Card } from "@/components/ui/card";
 import { AdminOrderPanel } from "@/components/admin/admin-order-panel";
 
@@ -41,6 +42,17 @@ export default async function AdminOrderDetailPage({
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
+          {isLatePaymentReviewNeeded(order) && (
+            <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-950">
+              <strong className="block">
+                Action required: Payment succeeded after stock was released
+              </strong>
+              <span>
+                Check live stock and either re-reserve/fulfill this order
+                manually or record a refund in the Refund panel on the right.
+              </span>
+            </div>
+          )}
           <Card className="space-y-3 p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
