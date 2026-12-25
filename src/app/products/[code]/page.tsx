@@ -4,6 +4,7 @@ import { ArrowLeft, AlertCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatINR, isSupabaseConfigured, type Product } from "@/lib/products";
 import { ProductImage } from "@/components/product-image";
+import { AddToCartButton } from "@/components/add-to-cart-button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -149,10 +150,18 @@ export default async function ProductDetailPage({
               </div>
             )}
 
-            <div className="mt-auto rounded-lg bg-[var(--muted)] px-4 py-3 text-sm text-[var(--muted-foreground)]">
-              Add to cart, pincode delivery check, and bulk quote requests will
-              be enabled in Phases 3 and 4.
-            </div>
+            <AddToCartButton
+              itemCode={product.item_code}
+              name={product.name}
+              basePrice={Number(product.selling_price)}
+              stockQty={Number(product.stock_qty)}
+              imagePath={product.image_path}
+              confirmPieceOrPack={Boolean(product.confirm_piece_or_pack)}
+              tiers={tiers.map((t) => ({
+                min_qty: Number(t.min_qty),
+                unit_price: Number(t.unit_price),
+              }))}
+            />
           </div>
         </div>
       </Card>

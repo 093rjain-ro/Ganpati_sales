@@ -64,6 +64,12 @@ export default async function AccountPage() {
             </Link>
           )}
           <Link
+            href="/orders"
+            className="inline-flex h-12 items-center justify-center rounded-lg border border-[var(--border)] bg-white px-5 text-base font-medium hover:bg-[var(--muted)]"
+          >
+            My orders
+          </Link>
+          <Link
             href="/"
             className="inline-flex h-12 items-center justify-center rounded-lg border border-[var(--border)] bg-white px-5 text-base font-medium hover:bg-[var(--muted)]"
           >
@@ -78,11 +84,21 @@ export default async function AccountPage() {
       </Card>
 
       <Card className="p-6">
-        <h2 className="text-lg font-semibold">Orders &amp; bulk quotes</h2>
-        <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-          Order tracking, cancel/return requests, and bulk quotes will be added
-          in Phases 3 and 4.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold">Orders</h2>
+            <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+              View order status, cancel upcoming orders, or request a return after
+              delivery.
+            </p>
+          </div>
+          <Link
+            href="/orders"
+            className="inline-flex h-10 items-center rounded-lg bg-[var(--primary)] px-4 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+          >
+            View my orders
+          </Link>
+        </div>
       </Card>
     </div>
   );

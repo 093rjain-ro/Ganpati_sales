@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/products";
 import { MapPin, User } from "lucide-react";
+import { CartButton } from "@/components/cart-button";
 
 export async function SiteHeader() {
   let userEmail: string | null = null;
@@ -29,6 +30,7 @@ export async function SiteHeader() {
         </Link>
 
         <nav className="flex items-center gap-2">
+          <CartButton />
           <Link
             href={userEmail ? "/account" : "/login"}
             className="inline-flex h-11 items-center gap-2 rounded-lg border border-[var(--border)] bg-white px-3.5 text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)]"

@@ -58,6 +58,7 @@ export type Product = {
   selling_price: number;
   hsn_code: string | null;
   gst_rate: number | null;
+  weight_kg?: number;
   confirm_piece_or_pack: boolean;
   image_path: string | null;
   is_active: boolean;

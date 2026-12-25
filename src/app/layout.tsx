@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { CartProvider } from "@/components/cart-provider";
 import { STORE_PAGE_DEFINITIONS } from "@/lib/pages";
 import "./globals.css";
 
@@ -18,29 +19,31 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen flex flex-col bg-slate-50 text-[var(--foreground)]">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <footer className="mt-10 border-t border-[var(--border)] bg-white py-6 text-center text-sm text-[var(--muted-foreground)]">
-          <div className="mx-auto max-w-6xl space-y-3 px-4">
-            <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-              {STORE_PAGE_DEFINITIONS.map((p) => (
-                <Link
-                  key={p.slug}
-                  href={p.href}
-                  className="hover:text-[var(--foreground)] hover:underline"
-                >
-                  {p.label}
-                </Link>
-              ))}
+        <CartProvider>
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <footer className="mt-10 border-t border-[var(--border)] bg-white py-6 text-center text-sm text-[var(--muted-foreground)]">
+            <div className="mx-auto max-w-6xl space-y-3 px-4">
+              <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+                {STORE_PAGE_DEFINITIONS.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={p.href}
+                    className="hover:text-[var(--foreground)] hover:underline"
+                  >
+                    {p.label}
+                  </Link>
+                ))}
+              </div>
+              <div>
+                <p className="font-medium text-[var(--foreground)]">Ganpati Sales</p>
+                <p className="mt-0.5">
+                  Hardware &amp; Electrical · Pincode 493445 · Chhattisgarh delivery
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="font-medium text-[var(--foreground)]">Ganpati Sales</p>
-              <p className="mt-0.5">
-                Hardware &amp; Electrical · Pincode 493445 · Chhattisgarh delivery
-              </p>
-            </div>
-          </div>
-        </footer>
+          </footer>
+        </CartProvider>
       </body>
     </html>
   );

@@ -8,6 +8,8 @@ export const dynamic = "force-dynamic";
 
 const ADMIN_LINKS = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/delivery", label: "Delivery" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/import", label: "CSV Import" },
   { href: "/admin/photos", label: "Bulk Photos" },

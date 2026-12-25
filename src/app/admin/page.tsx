@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, FileSpreadsheet, Images, Settings, FileText } from "lucide-react";
+import { Plus, FileSpreadsheet, Images, Settings, FileText, ShoppingBag, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 
@@ -8,7 +8,16 @@ export const dynamic = "force-dynamic";
 export default async function AdminOverviewPage() {
   const supabase = await createClient();
 
-  const [totalRes, hiddenRes, outRes, packRes, noPhotoRes] = await Promise.all([
+  const [
+    totalRes,
+    hiddenRes,
+    outRes,
+    packRes,
+    noPhotoRes,
+    openOrdersRes,
+    returnsRes,
+    quotesRes,
+  ] = await Promise.all([
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase
       .from("products")
@@ -26,9 +35,24 @@ export default async function AdminOverviewPage() {
       .from("products")
       .select("id", { count: "exact", head: true })
       .is("image_path", null),
+    supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .in("order_status", ["placed", "confirmed", "packed"]),
+    supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("return_status", "requested"),
+    supabase
+      .from("delivery_quote_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "open"),
   ]);
 
   const stats = [
+    { label: "Active orders", value: openOrdersRes.count ?? 0, href: "/admin/orders?filter=active" },
+    { label: "Return requests", value: returnsRes.count ?? 0, href: "/admin/orders?filter=returns" },
+    { label: "Delivery quotes", value: quotesRes.count ?? 0, href: "/admin/delivery" },
     { label: "Total products", value: totalRes.count ?? 0, href: "/admin/products" },
     { label: "Hidden items", value: hiddenRes.count ?? 0, href: "/admin/products?filter=hidden" },
     { label: "Out of stock", value: outRes.count ?? 0, href: "/admin/products?filter=out" },
@@ -37,6 +61,8 @@ export default async function AdminOverviewPage() {
   ];
 
   const actions = [
+    { href: "/admin/orders", label: "Manage orders", icon: ShoppingBag },
+    { href: "/admin/delivery", label: "Pincodes & delivery", icon: Truck },
     { href: "/admin/products/new", label: "Add product", icon: Plus },
     { href: "/admin/import", label: "Import CSV", icon: FileSpreadsheet },
     { href: "/admin/photos", label: "Upload photos", icon: Images },
