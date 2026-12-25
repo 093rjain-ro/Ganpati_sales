@@ -55,6 +55,14 @@ export default async function AccountPage() {
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
+          {role === "admin" && (
+            <Link
+              href="/admin"
+              className="inline-flex h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-5 text-base font-medium text-white hover:bg-[var(--primary-hover)]"
+            >
+              Open Admin Panel
+            </Link>
+          )}
           <Link
             href="/"
             className="inline-flex h-12 items-center justify-center rounded-lg border border-[var(--border)] bg-white px-5 text-base font-medium hover:bg-[var(--muted)]"

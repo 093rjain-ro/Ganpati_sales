@@ -8,6 +8,8 @@
 # env files (never commit secrets)
 .env
 .env*.local
+.env*.txt
+*.tsbuildinfo
 
 # raw shop data (keep private)
 products.csv

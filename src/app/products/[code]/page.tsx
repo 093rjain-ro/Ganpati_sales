@@ -50,6 +50,13 @@ export default async function ProductDetailPage({
 
   const product = data as unknown as Product;
 
+  const { data: tierRows } = await supabase
+    .from("bulk_price_tiers")
+    .select("min_qty, unit_price")
+    .eq("product_id", product.id)
+    .order("min_qty", { ascending: true });
+  const tiers = tierRows ?? [];
+
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-4 py-5">
       <Link
@@ -125,6 +132,22 @@ export default async function ProductDetailPage({
                 </div>
               )}
             </dl>
+
+            {tiers.length > 0 && (
+              <div className="rounded-lg border border-[var(--border)] p-3 text-sm">
+                <div className="font-semibold mb-1.5">Bulk pricing</div>
+                <div className="flex flex-wrap gap-3">
+                  {tiers.map((t) => (
+                    <span
+                      key={t.min_qty}
+                      className="rounded-md bg-[var(--muted)] px-2.5 py-1"
+                    >
+                      {t.min_qty}+ units: <strong>{formatINR(t.unit_price)}</strong> each
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="mt-auto rounded-lg bg-[var(--muted)] px-4 py-3 text-sm text-[var(--muted-foreground)]">
               Add to cart, pincode delivery check, and bulk quote requests will
