@@ -78,15 +78,27 @@ function pruneOldBackups(baseDir, keepDays) {
   return removed;
 }
 
+function cleanSecretValue(raw) {
+  let val = String(raw || "").trim();
+  if (/^[A-Za-z0-9_]+\s*=/.test(val)) {
+    val = val.slice(val.indexOf("=") + 1).trim();
+  }
+  if (
+    (val.startsWith('"') && val.endsWith('"')) ||
+    (val.startsWith("'") && val.endsWith("'"))
+  ) {
+    val = val.slice(1, -1).trim();
+  }
+  return val;
+}
+
 async function main() {
   loadEnvLocal();
 
-  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim();
-  const serviceKey = (
-    process.env.SUPABASE_SECRET_KEY ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    ""
-  ).trim();
+  const url = cleanSecretValue(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const serviceKey = cleanSecretValue(
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
+  );
 
   if (!url || !serviceKey) {
     console.error(
