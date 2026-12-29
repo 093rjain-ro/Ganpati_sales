@@ -13,15 +13,19 @@ import { Badge } from "@/components/ui/badge";
 
 type QuoteRow = {
   id: string;
+  quote_type?: "delivery" | "bulk";
   customer_name: string;
   phone: string;
   email: string | null;
   pincode: string;
   address: string | null;
+  items_summary?: Array<{ item_code: string; name: string; qty: number; line_total?: number }>;
+  requested_items_text?: string | null;
   subtotal_estimate: number;
   notes: string | null;
   status: "open" | "quoted" | "closed";
   quoted_charge: number | null;
+  quoted_total?: number | null;
   admin_note: string | null;
   created_at: string;
 };
@@ -212,19 +216,52 @@ export function DeliveryManager({
     }
   }
 
+  const [quoteEdits, setQuoteEdits] = useState<
+    Record<string, { quoted_charge: string; quoted_total: string; admin_note: string }>
+  >({});
+
+  function getQuoteDraft(q: QuoteRow) {
+    return (
+      quoteEdits[q.id] ?? {
+        quoted_charge: q.quoted_charge !== null && q.quoted_charge !== undefined ? String(q.quoted_charge) : "",
+        quoted_total: q.quoted_total !== null && q.quoted_total !== undefined ? String(q.quoted_total) : "",
+        admin_note: q.admin_note ?? "",
+      }
+    );
+  }
+
+  function setQuoteDraft(
+    id: string,
+    q: QuoteRow,
+    patch: Partial<{ quoted_charge: string; quoted_total: string; admin_note: string }>
+  ) {
+    const current = getQuoteDraft(q);
+    setQuoteEdits((prev) => ({ ...prev, [id]: { ...current, ...patch } }));
+  }
+
   async function updateQuote(
     id: string,
-    patch: { status?: QuoteRow["status"]; quoted_charge?: number | null; admin_note?: string }
+    patch: {
+      status?: QuoteRow["status"];
+      quoted_charge?: number | null;
+      quoted_total?: number | null;
+      admin_note?: string;
+    }
   ) {
+    setMsg(null);
+    setErr(null);
     const res = await fetch(`/api/admin/delivery/quotes/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(patch),
     });
-    if (res.ok) {
-      const data = await res.json();
-      setQuotes((prev) => prev.map((q) => (q.id === id ? data.quote : q)));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setErr(data.error ?? "Could not update quote.");
+      return;
     }
+    setQuotes((prev) => prev.map((q) => (q.id === id ? data.quote : q)));
+    setMsg("Quote updated.");
   }
 
   return (
@@ -517,69 +554,152 @@ export function DeliveryManager({
         </div>
       </Card>
 
-      {/* Delivery Quote Requests */}
+      {/* Bulk & Delivery Quote Requests */}
       <Card className="space-y-4 p-5">
         <h3 className="text-lg font-semibold">
-          Delivery quote requests ({quotes.length})
+          Bulk &amp; delivery quote requests ({quotes.length})
         </h3>
         {quotes.length === 0 ? (
           <p className="text-sm text-[var(--muted-foreground)]">
-            No delivery quote requests yet.
+            No quote requests yet.
           </p>
         ) : (
           <div className="space-y-3">
-            {quotes.map((q) => (
-              <div
-                key={q.id}
-                className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[var(--border)] p-4 text-sm"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">{q.customer_name}</span>
-                    <Badge
-                      variant={
-                        q.status === "open"
-                          ? "warning"
-                          : q.status === "quoted"
-                          ? "success"
-                          : "default"
-                      }
-                    >
-                      {q.status}
-                    </Badge>
-                    <span className="font-mono text-xs">{q.pincode}</span>
+            {quotes.map((q) => {
+              const draft = getQuoteDraft(q);
+              return (
+                <div
+                  key={q.id}
+                  className="space-y-3 rounded-lg border border-[var(--border)] p-4 text-sm"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold">{q.customer_name}</span>
+                        <Badge variant="outline">
+                          {q.quote_type === "bulk" ? "Bulk quote" : "Delivery quote"}
+                        </Badge>
+                        <Badge
+                          variant={
+                            q.status === "open"
+                              ? "warning"
+                              : q.status === "quoted"
+                              ? "success"
+                              : "default"
+                          }
+                        >
+                          {q.status}
+                        </Badge>
+                        <span className="font-mono text-xs">{q.pincode}</span>
+                      </div>
+                      <p className="text-xs text-[var(--muted-foreground)]">
+                        Phone: {q.phone}
+                        {q.email ? ` · ${q.email}` : ""} · Est. cart:{" "}
+                        {formatINR(q.subtotal_estimate)} ·{" "}
+                        {new Date(q.created_at).toLocaleString("en-IN")}
+                      </p>
+                      {q.address && <p className="text-xs">{q.address}</p>}
+                      {q.requested_items_text && (
+                        <p className="text-xs text-[var(--foreground)]">
+                          <strong>Requested items:</strong> {q.requested_items_text}
+                        </p>
+                      )}
+                      {Array.isArray(q.items_summary) && q.items_summary.length > 0 && (
+                        <p className="text-xs text-[var(--muted-foreground)]">
+                          Cart:{" "}
+                          {q.items_summary
+                            .map((it) => `${it.qty}× #${it.item_code} ${it.name}`)
+                            .join(", ")}
+                        </p>
+                      )}
+                      {q.notes && (
+                        <p className="text-xs text-[var(--muted-foreground)]">
+                          Note: {q.notes}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <p className="text-xs text-[var(--muted-foreground)]">
-                    Phone: {q.phone} · Est. items: {formatINR(q.subtotal_estimate)} ·{" "}
-                    {new Date(q.created_at).toLocaleString("en-IN")}
-                  </p>
-                  {q.address && <p className="text-xs">{q.address}</p>}
-                  {q.notes && (
-                    <p className="text-xs text-[var(--muted-foreground)]">
-                      Note: {q.notes}
-                    </p>
-                  )}
+
+                  <div className="grid gap-2 rounded-lg bg-[var(--muted)] p-3 sm:grid-cols-4 sm:items-end">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium">
+                        Quoted items total (₹)
+                      </label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={draft.quoted_total}
+                        onChange={(e) =>
+                          setQuoteDraft(q.id, q, { quoted_total: e.target.value })
+                        }
+                        placeholder="Optional"
+                        className="h-9 bg-white text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium">
+                        Quoted delivery (₹)
+                      </label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={draft.quoted_charge}
+                        onChange={(e) =>
+                          setQuoteDraft(q.id, q, { quoted_charge: e.target.value })
+                        }
+                        placeholder="Optional"
+                        className="h-9 bg-white text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium">
+                        Reply note to customer
+                      </label>
+                      <Input
+                        value={draft.admin_note}
+                        onChange={(e) =>
+                          setQuoteDraft(q.id, q, { admin_note: e.target.value })
+                        }
+                        placeholder="Dispatch / price note"
+                        className="h-9 bg-white text-xs"
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() =>
+                          updateQuote(q.id, {
+                            status: "quoted",
+                            quoted_charge:
+                              draft.quoted_charge === ""
+                                ? null
+                                : Number(draft.quoted_charge),
+                            quoted_total:
+                              draft.quoted_total === ""
+                                ? null
+                                : Number(draft.quoted_total),
+                            admin_note: draft.admin_note,
+                          })
+                        }
+                      >
+                        Save &amp; quote
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => updateQuote(q.id, { status: "closed" })}
+                      >
+                        Close
+                      </Button>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => updateQuote(q.id, { status: "quoted" })}
-                  >
-                    Mark quoted
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => updateQuote(q.id, { status: "closed" })}
-                  >
-                    Close
-                  </Button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </Card>

@@ -162,6 +162,13 @@ export default async function ProductDetailPage({
                 unit_price: Number(t.unit_price),
               }))}
             />
+
+            <Link
+              href={`/quotes?type=bulk&item=${encodeURIComponent(product.item_code)}`}
+              className="text-sm font-medium text-[var(--primary)] hover:underline"
+            >
+              Need a larger contractor / bulk quantity? Request a bulk quote →
+            </Link>
           </div>
         </div>
       </Card>

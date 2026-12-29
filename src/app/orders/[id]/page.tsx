@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatINR, isSupabaseConfigured } from "@/lib/products";
 import {
@@ -16,6 +16,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { OrderActionsClient } from "@/components/order-actions-client";
+import { OrderStatusTimeline } from "@/components/order-status-timeline";
 
 export const dynamic = "force-dynamic";
 
@@ -54,13 +55,22 @@ export default async function OrderDetailPage({
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-4 py-6">
-      <Link
-        href="/orders"
-        className="inline-flex h-10 items-center gap-1.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to my orders
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/orders"
+          className="inline-flex h-10 items-center gap-1.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to my orders
+        </Link>
+        <Link
+          href={`/orders/${order.id}/invoice`}
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border)] bg-white px-4 text-sm font-medium hover:bg-[var(--muted)]"
+        >
+          <FileText className="h-4 w-4" aria-hidden="true" />
+          View / Print Invoice
+        </Link>
+      </div>
 
       <Card className="space-y-4 p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -88,6 +98,8 @@ export default async function OrderDetailPage({
             </Badge>
           </div>
         </div>
+
+        <OrderStatusTimeline status={order.order_status} />
 
         {(order.return_status !== "none" || order.refund_status !== "none") && (
           <div className="flex flex-wrap gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/products";
 import type { OrderRecord } from "@/lib/orders";
@@ -32,13 +32,22 @@ export default async function AdminOrderDetailPage({
 
   return (
     <div className="space-y-5">
-      <Link
-        href="/admin/orders"
-        className="inline-flex h-10 items-center gap-1.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back to orders
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/admin/orders"
+          className="inline-flex h-10 items-center gap-1.5 text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to orders
+        </Link>
+        <Link
+          href={`/orders/${order.id}/invoice`}
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border)] bg-white px-4 text-sm font-medium hover:bg-[var(--muted)]"
+        >
+          <FileText className="h-4 w-4" aria-hidden="true" />
+          View / Print Invoice
+        </Link>
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">

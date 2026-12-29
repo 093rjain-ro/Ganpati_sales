@@ -22,9 +22,15 @@ export default function RootLayout({
         <CartProvider>
           <SiteHeader />
           <main className="flex-1">{children}</main>
-          <footer className="mt-10 border-t border-[var(--border)] bg-white py-6 text-center text-sm text-[var(--muted-foreground)]">
+          <footer className="mt-10 border-t border-[var(--border)] bg-white py-6 text-center text-sm text-[var(--muted-foreground)] print:hidden">
             <div className="mx-auto max-w-6xl space-y-3 px-4">
               <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+                <Link href="/quotes" className="hover:text-[var(--foreground)] hover:underline">
+                  Bulk Quotes
+                </Link>
+                <Link href="/track" className="hover:text-[var(--foreground)] hover:underline">
+                  Track Order
+                </Link>
                 {STORE_PAGE_DEFINITIONS.map((p) => (
                   <Link
                     key={p.slug}

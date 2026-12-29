@@ -30,6 +30,18 @@ export async function SiteHeader() {
         </Link>
 
         <nav className="flex items-center gap-2">
+          <Link
+            href="/quotes"
+            className="hidden sm:inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+          >
+            Bulk Quote
+          </Link>
+          <Link
+            href="/track"
+            className="hidden sm:inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+          >
+            Track Order
+          </Link>
           <CartButton />
           <Link
             href={userEmail ? "/account" : "/login"}

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { roundCurrency } from "@/lib/pricing";
+import { roundCurrency } from "./pricing.ts";
 
 export type DeliveryRuleType = "flat" | "zone" | "weight" | "free_above";
 

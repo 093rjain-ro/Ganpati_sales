@@ -14,6 +14,7 @@ import {
   reconcileExpiredPhonePeOrders,
 } from "@/lib/phonepe-expiry";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { notifyErrorAlert } from "@/lib/alerts";
 
 function mapAtomicError(message: string): string {
   if (message.startsWith("ITEM_UNAVAILABLE:")) {
@@ -289,7 +290,12 @@ export async function POST(request: Request) {
         paymentMethod: "phonepe",
         redirectUrl: ppOrder.redirectUrl,
       });
-    } catch {
+    } catch (err) {
+      await notifyErrorAlert({
+        context: "checkout.phonepe_init",
+        error: err,
+        metadata: { orderId: orderResult.id, orderNumber: orderResult.order_number },
+      });
       await admin.rpc("release_order_stock", { p_order_id: orderResult.id });
       await admin
         .from("orders")
@@ -308,7 +314,12 @@ export async function POST(request: Request) {
         { status: 502 }
       );
     }
-  } catch {
+  } catch (err) {
+    await notifyErrorAlert({
+      context: "checkout.unhandled",
+      error: err,
+      metadata: { userId: user.id, paymentMethod },
+    });
     return NextResponse.json(
       { error: "Could not complete checkout right now. Please try again." },
       { status: 500 }

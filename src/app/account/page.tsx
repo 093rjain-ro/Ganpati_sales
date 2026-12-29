@@ -70,6 +70,12 @@ export default async function AccountPage() {
             My orders
           </Link>
           <Link
+            href="/quotes"
+            className="inline-flex h-12 items-center justify-center rounded-lg border border-[var(--border)] bg-white px-5 text-base font-medium hover:bg-[var(--muted)]"
+          >
+            My quotes
+          </Link>
+          <Link
             href="/"
             className="inline-flex h-12 items-center justify-center rounded-lg border border-[var(--border)] bg-white px-5 text-base font-medium hover:bg-[var(--muted)]"
           >

@@ -1,0 +1,53 @@
+name: Daily Backup & Maintenance
+
+on:
+  schedule:
+    # 2:00 AM IST (20:30 UTC) daily
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Export Supabase tables to backups/
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          BACKUP_KEEP_DAYS: "30"
+        run: npm run backup
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ganpati-sales-backup-${{ github.run_number }}
+          path: backups/
+          retention-days: 30
+
+      - name: Reconcile expired PhonePe orders (optional)
+        if: ${{ secrets.APP_URL != '' && secrets.CRON_SECRET != '' }}
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS -X POST "$APP_URL/api/payments/phonepe/expire" \
+            -H "Authorization: Bearer $CRON_SECRET"
+
+      - name: Health check (optional)
+        if: ${{ secrets.APP_URL != '' }}
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          curl -fsS "$APP_URL/api/health"

@@ -34,11 +34,26 @@ export async function PATCH(
       const num = Number(body.quoted_charge);
       if (!Number.isFinite(num) || num < 0) {
         return NextResponse.json(
-          { error: "Quoted charge must be 0 or higher." },
+          { error: "Quoted delivery charge must be 0 or higher." },
           { status: 400 }
         );
       }
       updates.quoted_charge = roundCurrency(num);
+    }
+  }
+
+  if (body.quoted_total !== undefined) {
+    if (body.quoted_total === "" || body.quoted_total === null) {
+      updates.quoted_total = null;
+    } else {
+      const num = Number(body.quoted_total);
+      if (!Number.isFinite(num) || num < 0) {
+        return NextResponse.json(
+          { error: "Quoted total must be 0 or higher." },
+          { status: 400 }
+        );
+      }
+      updates.quoted_total = roundCurrency(num);
     }
   }
 

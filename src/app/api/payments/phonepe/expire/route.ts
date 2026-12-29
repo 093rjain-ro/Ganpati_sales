@@ -6,6 +6,7 @@ import {
   PHONEPE_EXPIRY_MINUTES,
   reconcileExpiredPhonePeOrders,
 } from "@/lib/phonepe-expiry";
+import { notifyErrorAlert } from "@/lib/alerts";
 
 export async function POST(request: Request) {
   const admin = createAdminClient();
@@ -42,7 +43,11 @@ export async function POST(request: Request) {
       olderThanMinutes: PHONEPE_EXPIRY_MINUTES,
     });
     return NextResponse.json({ ok: true, ...summary });
-  } catch {
+  } catch (err) {
+    await notifyErrorAlert({
+      context: "phonepe.expire",
+      error: err,
+    });
     return NextResponse.json(
       { error: "Could not reconcile unpaid PhonePe orders." },
       { status: 500 }

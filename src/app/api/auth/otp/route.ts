@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { isSupabaseConfigured } from "@/lib/products";
+import { notifyErrorAlert } from "@/lib/alerts";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -59,6 +60,11 @@ export async function POST(request: Request) {
   });
 
   if (error) {
+    await notifyErrorAlert({
+      context: "auth.otp_send",
+      error,
+      metadata: { emailDomain: email.split("@")[1] ?? "unknown" },
+    });
     return NextResponse.json(
       {
         error:

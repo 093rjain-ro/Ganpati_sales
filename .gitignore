@@ -11,9 +11,10 @@
 .env*.txt
 *.tsbuildinfo
 
-# raw shop data (keep private)
+# raw shop data & backups (keep private)
 products.csv
 Screenshot*.png
+/backups/
 
 # logs & OS
 npm-debug.log*
