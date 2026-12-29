@@ -9,6 +9,9 @@ on:
 jobs:
   backup:
     runs-on: ubuntu-latest
+    env:
+      HAS_APP_URL: ${{ secrets.APP_URL != '' }}
+      HAS_CRON_SECRET: ${{ secrets.CRON_SECRET != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,7 +40,7 @@ jobs:
           retention-days: 30
 
       - name: Reconcile expired PhonePe orders (optional)
-        if: ${{ secrets.APP_URL != '' && secrets.CRON_SECRET != '' }}
+        if: env.HAS_APP_URL == 'true' && env.HAS_CRON_SECRET == 'true'
         env:
           APP_URL: ${{ secrets.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
@@ -46,7 +49,7 @@ jobs:
             -H "Authorization: Bearer $CRON_SECRET"
 
       - name: Health check (optional)
-        if: ${{ secrets.APP_URL != '' }}
+        if: env.HAS_APP_URL == 'true'
         env:
           APP_URL: ${{ secrets.APP_URL }}
         run: |
